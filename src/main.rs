@@ -60,7 +60,7 @@ fn curl(url: &str, dest: Option<&Path>) -> Res {
     );
     c.creation_flags(HIDDEN).args([
         "-q",
-        "--fail",
+        "--globoff","--fail",
         "--silent",
         "--show-error",
         "--location",
@@ -73,7 +73,7 @@ fn curl(url: &str, dest: Option<&Path>) -> Res {
         "--connect-timeout",
         "10",
         "-A",
-        "JasonModManager/2.3",
+        "JasonModManager/2.4",
         "--retry",
         "1",
     ]);
@@ -210,6 +210,14 @@ fn route(body: &str) -> Res {
         return Err("Entrada inválida".into());
     }
     match act {
+        "launcher"|"wide"|"saves"|"transfer"=>local::platform(act,id,name),
+        "runner-info"|"runner-build"|"runner-apply"=>local::runner_op(act,id,name),
+        "site" if local::site_allowed(id)=>curl(id,None).map(|s|quote(&s)),
+        "site-zip"=>local::site_zip(id,name,get(3)),
+        "history" if repo(id)=>curl(&format!("https://api.github.com/repos/{id}/releases?per_page=8"),None),
+        "commits" if repo(id)=>curl(&format!("https://api.github.com/repos/{id}/commits?per_page=8"),None),
+        "restart"=>local::restart(),
+
         "app-install"=>local::install_app(id,name),
         "readme" if repo(id)=>curl(&format!("https://api.github.com/repos/{id}/readme"),None).map(|s|quote(&s)),
 "liberty" if id.starts_with("https://libertycity.net/files/")&&id.ends_with(".html")&&!id.contains(['{','}','[',']'])=>curl(id,None).map(|s|quote(&s)),
@@ -252,7 +260,7 @@ fn route(body: &str) -> Res {
             Ok(format!("[{}]", v.join(",")))
         }
         "download" => download(&a),
-        "inventory" | "manage" | "list" | "folder" | "root" | "launcher" | "preview" | "enable" | "disable" | "external"
+        "inventory" | "manage" | "list" | "folder" | "root" | "preview" | "enable" | "disable" | "external"
         | "import" | "remove" | "choose" => {
             if matches!(act, "enable" | "preview") && !blocking(id, name).is_empty() {
                 return Err(blocking(id, name).into());

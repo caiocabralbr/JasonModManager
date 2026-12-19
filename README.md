@@ -17,3 +17,12 @@ O botão **Versão e novidades** consulta a release estável e exibe o changelog
 ## Desenvolvimento
 
 Use Rust estável para Windows com ferramentas de compilação MSVC. Execute cargo build --release --locked e cargo test --locked -- --skip local::packages. O teste local::packages exige a biblioteca de testes de mods, não distribuída. Para publicar, altere a versão no Cargo.toml, atualize Cargo.lock e CHANGELOG.md e envie a tag correspondente no formato vX.Y.Z ou execute o workflow de release na main.
+
+
+## 2.4 • Compatibilidade
+
+O Jason consulta a release estável ao abrir e a cada hora. Além dos pacotes GitHub com SHA-256, aceita ZIP direto das fontes permitidas com confirmação. Downloads externos não têm garantia de origem. Páginas dinâmicas, logins e formatos sem suporte exigem o navegador e importação manual. A nota PortWatch é a fração de relatos positivos no runner selecionado.
+
+A aba Saves reconhece pastas SARC locais no formato ASAV, com manifesto e arquivos 0 e 1. Use apenas pastas extraídas de origem confiável. Backups de slots substituídos ficam em AppData/Local/JasonModManager/Backups. Crie um save no destino primeiro. Teste a compatibilidade antes de continuar jogando.
+
+Runners compila a revisão consultada da branch padrão em um diretório temporário. Requer Git, Rust, MSVC e dependências do projeto. Substitui apenas o executável do caminho padrão do Americas Launcher, mantendo um .bak. Não altera o checkout local. O launcher pode recompilar o executável. A opção ultrawide altera LARP_ULTRAWIDE no launch-options.json com backup. Feche o launcher para salvar.

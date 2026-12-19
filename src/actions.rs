@@ -88,7 +88,7 @@ pub fn run(a: &[&str]) -> Res {
     let app = local.join("AmericasLauncher");
     let cfg = fields(&read(app.join("config.json")));
     let quick = val(&cfg, "OneClickRunnerId");
-    let launcher = P::from(r"F:\Games\Grand Theft Auto VI");
+    let launcher = launcher_dir(&cfg);
     let mut profiles = Map::new();
     for s in read(launcher.join("Data/runners.json"))
         .split("\"id\"")
@@ -177,9 +177,7 @@ pub fn run(a: &[&str]) -> Res {
     let all = catalog();
     let found = all.iter().find(|(_, m)| val(m, "Name") == n);
     let q = |p: &Path| quote(&p.to_string_lossy());
-    if act == "launcher" {
-        return open(&launcher.join("AmericasLauncher.exe"));
-    }
+
     if act == "root" {
         return open(r);
     }
@@ -359,7 +357,7 @@ pub fn run(a: &[&str]) -> Res {
             return Err("SHA-256 divergente".into());
         }
         let (d, mut m) = if let Some((d, m)) = found {
-            if act == "commit" && !val(m, "Github").eq_ignore_ascii_case(&repo) {
+            if act == "commit" && !val(m,"Github").is_empty() && !val(m, "Github").trim_end_matches('/').trim_end_matches(".git").eq_ignore_ascii_case(&repo) {
                 return Err("Desabilite nos destinos e verifique a origem.".into());
             }
             (d.clone(), m.clone())
@@ -379,12 +377,14 @@ pub fn run(a: &[&str]) -> Res {
             let mut m = Obj::new();
             m.insert("Name".into(), title.into());
             m.insert("Description".into(), "Importado".into());
-            m.insert("Category".into(), "10  Adicionados".into());
+            m.insert("Category".into(), match title {"VISE"|"ViceHook"=>"11  Dependências","ViceMenu"=>"13  Menus","FasterMP"=>"12  Multijogador",_=>"10  Adicionados"}.into());
+            if act=="import" && site_allowed(g(4)){m.insert("Source".into(),g(4).into());}
             if act == "commit" {
-                m.insert("Github".into(), repo);
+                m.insert("Github".into(), repo.clone());
             }
             (d, m)
         };
+        if act=="commit"{m.insert("Github".into(),repo.clone());}
         mkdir(&d)?;
         if safe(&d, &fname)?.exists() {
             fname = format!("{}-{fname}", token())

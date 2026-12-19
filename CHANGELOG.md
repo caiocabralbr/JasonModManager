@@ -1,8 +1,11 @@
-## Jason Mod Manager 2.3.0
+## Jason Mod Manager 2.4.0
 
-- Consulta automática de novas versões ao abrir o aplicativo.
-- Botão **Versão e novidades** com changelog e histórico de releases.
-- Atualização com confirmação, validação SHA-256 e backup do executável anterior.
-- Mantém a biblioteca de mods e as configurações de cada runner.
+- Dependências disponíveis mesmo com a biblioteca vazia. VISE, ViceHook e ViceMenu podem ser consultados por runner.
+- Filtros por site, links de download, importação manual e leitura de ZIP direto em fontes compatíveis. Sites com login ou proteção podem exigir navegador.
+- Compatibilidade PortWatch por runner com quantidade de relatos. Histórico de releases e pesquisa de alternativas no GitHub.
+- Saves locais SARC, cópia entre perfis, backup, restauração e catálogo comunitário por progresso.
+- Consulta de commits e compilação opcional de VODKA, VODKA RDNA e VIctory SandBar. Ultrawide em VODKA e VODKA RDNA.
+- Detecção do Americas Launcher pela pasta do jogo e opção para localizar o executável.
+- Atualização do próprio gerenciador a cada hora e botão para reabrir depois da instalação.
 
-**Windows x64** • Baixe JasonModManager.exe e coloque-o na pasta do gerenciador. Para migrar da 2.2, feche a versão antiga e abra o novo arquivo. Mods e runners são distribuídos separadamente.
+Feche o jogo antes de alterar saves ou executáveis. O catálogo mostra percentuais fornecidos pelos autores. A cópia de saves requer formatos compatíveis e não altera o perfil de jogador.

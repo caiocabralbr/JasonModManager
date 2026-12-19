@@ -64,7 +64,7 @@ fn fields(s: &str) -> Obj {
         "Package",
         "Sha256",
         "Version",
-        "OneClickRunnerId",
+        "OneClickRunnerId","GameFolder",
         "CnfAmdFolder",
         "CnfFolder",
         "CnfCommunityFolder",
@@ -390,3 +390,5 @@ fn plan(d: &Path, m: &Obj, id: &str, root: &Path) -> Result<(Temp, Map<String, P
 include!("actions.rs");
 include!("extras.rs");
 include!("app.rs");
+
+include!("tools.rs");

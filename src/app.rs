@@ -34,6 +34,7 @@ pub(super) fn install_app(tag: &str, digest: &str) -> Res {
         fs::rename(&backup, &me).map_err(|_| format!("Restaure {}", backup.display()))?;
         return Err(err(e));
     }
+    UPDATED.store(true,std::sync::atomic::Ordering::Release);
     Ok(quote(&backup.display().to_string()))
 }
 #[test]
@@ -45,3 +46,6 @@ fn app_versions() {
     assert!(install_app("v1.0.0", &"1".repeat(64)).is_err());
     assert!(install_app("v99.0.0", "bad").is_err());
 }
+
+static UPDATED:std::sync::atomic::AtomicBool=std::sync::atomic::AtomicBool::new(false);
+pub(super) fn restart()->Res{if !UPDATED.swap(false,std::sync::atomic::Ordering::AcqRel){return Err("Sem atualização pendente".into())} Command::new(env::current_exe().map_err(err)?).spawn().map_err(err)?; Ok("true".into())}
