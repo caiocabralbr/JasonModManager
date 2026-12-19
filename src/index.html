@@ -66,7 +66,7 @@ function rating(m){
 }
 function watchFor(r){return rating(feed?.mods?.find(m=>m.repo?.toLowerCase()===r.toLowerCase()))}
 function panel(title,info,actions){return '<section style="padding:19px 23px;border-bottom:1px solid #303644"><h3 style="margin:0 0 8px">'+esc(title)+'</h3><p style="white-space:pre-line">'+esc(info)+'</p><div class="flex">'+actions+'</div></section>'}
-function dependencies(q){
+function dependencies(q){q=q.toLowerCase();
  let view=cores.map(d=>({...d,x:db.items.find(x=>x.mod.Name.toLowerCase()===d.name.toLowerCase()),hit:foundFor(d.name).find(y=>y.ids.includes(rid())),uses:db.items.filter(x=>rules[x.mod.Name]?.deps.includes(d.name)).map(x=>x.mod.Name)})).filter(d=>[d.name,d.info,d.repo,...d.uses].join(' ').toLowerCase().includes(q))
  $('message').textContent=view.length+' componentes • '+$('runner').selectedOptions[0]?.text
  $('results').innerHTML=view.map((d,i)=>panel(d.name+' · '+(d.hit?.status||(installed(d.name)?'Ativo':d.x?'Na biblioteca':'Disponível')),d.info+'\n'+watchFor(d.repo)+(d.uses.length?'\nUsado por '+d.uses.join(', '):''),btn(d.x||d.hit?'Consultar atualização':'Baixar e instalar…','dep'+i,'primary')+(d.x?btn('Biblioteca','lib'+i):'')+(d.hit?btn('Gerenciar instalação','manage'+i):'')+btn('Releases','hist'+i)+link('https://github.com/'+d.repo,'GitHub'))).join('')||'<p>Nenhum componente para esta busca.</p>';
@@ -216,7 +216,7 @@ async function engineDetails(id,name,r){
 
 function sources(){return '<div class="flex" style="margin:12px 0">'+link('https://libertycity.net/files/gta-6/mods/','LibertyCity')+link('https://vicemods.net/mods','ViceMods')+link('https://vicemods6.com/mods','Vice Mods VI')+link('https://gtavimods.org/en/mods','GTAVIMods')+link('https://portwatch-vi.xyz/mods/','PortWatch VI')+link('https://github.com/topics/gta6-mods','GitHub')+'</div>'}
 function directDownload(r,n,rel,files){
- let a=files[+$('file').value];if(!a?.digest?.startsWith('sha256:'))return;
+ let a=files[+$('file').value];if(!/^sha256:[0-9a-f]{64}$/i.test(a?.digest||''))return;
  pickRunner(n,async id=>{popup('Baixando…','<p>'+esc(a.name)+' • '+esc(rel.tag_name)+'</p>');await api('download',id,n,r,rel.tag_name,a.name,a.browser_download_url,a.digest.slice(7));delete updates[n];await load(id);afterPackage(n)})
 }
 

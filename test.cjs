@@ -11,3 +11,14 @@ ctx.dependencies('ViceMenu')
 assert.match(message.textContent,/^1 /)
 assert.match(ctx.rating({works:[{build:'vodka',yes:3,n:4}]}),/75%/)
 assert.equal(vm.runInNewContext("cleanRepo('https://github.com/owner/repo.git/releases')",ctx),'owner/repo')
+
+const nodes={}
+const get=id=>nodes[id]??={value:'',selectedIndex:0,selectedOptions:[{text:'VODKA'}],style:{},options:[],querySelectorAll:()=>[]}
+const box={document:{getElementById:get,addEventListener(){}},window:{},location:{hash:'#mock'},setInterval(){},fetch:()=>new Promise(()=>{})}
+vm.runInNewContext(s,box)
+vm.runInNewContext("db={items:[],profiles:[],external:[],other:[],selected:'vodka'};inventory=[];tab='Dependências';render()",box)
+assert.match(get('results').innerHTML,/ViceHook/)
+vm.runInNewContext("tab='Runners';render()",box)
+assert.match(get('results').innerHTML,/Ultrawide/)
+vm.runInNewContext("tab='Saves';render()",box)
+assert.match(get('results').innerHTML,/37%/)

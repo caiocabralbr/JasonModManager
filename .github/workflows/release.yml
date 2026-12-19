@@ -14,12 +14,14 @@ jobs:
         with:
           persist-credentials: false
       - run: node test.cjs
-      - run: ./test.ps1
+      - if: ${{ !cancelled() }}
+        run: ./test.ps1
         shell: powershell
-      - run: cargo test --locked -- --skip local::packages
+      - if: ${{ !cancelled() }}
+        run: cargo test --locked -- --skip local::packages
       - run: cargo build --release --locked
       - name: Publicar executável
-        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/') || contains(github.event.head_commit.message, '[publish-2.4.0]')
+        if: success() && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/') || contains(github.event.head_commit.message, '[publish-2.4.0]'))
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
