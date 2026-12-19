@@ -76,3 +76,15 @@ pub(super) fn runner_op(op:&str,id:&str,sha:&str)->Res{
  assert!(!site_allowed("https://vicemods.net@localhost/x"));
  assert!(runner_op("runner-build","../bad","").is_err())
 }
+#[test] fn platform_smoke(){
+ let t=Temp(env::temp_dir().join(token()));
+ let base=t.0.join("AppData/Local/larp/data/7952987A/saves/0009000000000001/00000000-0000-0000-0000-00007952987a/SARC0015~f3ad35e1a05a7da0/v1");
+ mkdir(&base).unwrap();
+ mkdir(&t.0.join("AppData/Roaming")).unwrap();
+ fs::write(base.join("0"),b"ASAVa").unwrap();fs::write(base.join("1"),[0u8;296]).unwrap();fs::write(base.join("manifest"),"test").unwrap();
+ let o=sys("WindowsPowerShell/v1.0/powershell.exe").env("JMM_ACTION","saves").env("USERPROFILE",&t.0)
+ .args(["-NoProfile","-NonInteractive","-Command",include_str!("platform.ps1")]).output().unwrap();
+ assert!(o.status.success(),"{}",String::from_utf8_lossy(&o.stderr));
+ let data=String::from_utf8_lossy(&o.stdout);
+ assert!(data.trim().starts_with('{')&&data.contains("SARC0015"),"{data}")
+}

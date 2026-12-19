@@ -43,6 +43,8 @@ function ReadSlot($slot){
 }
 function TransferSlot($source,$root,$vault){
  if($source -notmatch '^[a-zA-Z]:\\' -or $source.Contains('..')){throw 'Selecione uma pasta SARC local.'}
+ $source=(Get-Item -LiteralPath $source).FullName
+ $root=(Get-Item -LiteralPath $root).FullName
  $s=ReadSlot $source
  IsPlain $root
  $dest=Join-Path $root $s.slot
@@ -54,7 +56,7 @@ function TransferSlot($source,$root,$vault){
  Copy-Item -LiteralPath $source -Destination $stage -Recurse -Force
  $null=ReadSlot $stage
  foreach($f in Get-ChildItem -LiteralPath $stage -Recurse -File -Force){
- $orig=Join-Path $source ($f.FullName.Substring($stage.Length+1))
+ $orig=Join-Path (Join-Path $source $f.Directory.Name) $f.Name
  if((Get-FileHash -LiteralPath $orig).Hash -ne (Get-FileHash -LiteralPath $f.FullName).Hash){throw 'Falha de verificação.'}
  }
  $backup=$null

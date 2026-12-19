@@ -309,7 +309,7 @@ function details(x){
  })
 }
 async function reloadFeed(){toast('Consultando PortWatch VI…');feed=await api('feed');render();toast('Catálogo atualizado.')}
-function release(r){let k=r.toLowerCase();if(!cache[k])cache[k]=api('release',r).catch(e=>{delete cache[k];throw e});return cache[k]}
+function release(r){let k=r.toLowerCase();if(!cache[k])cache[k]=api('release',r).catch(async e=>{delete cache[k];if(!e.message.includes('estável'))throw e;let releases=await api('history',r),latest=releases.find(v=>!v.prerelease&&!v.draft);if(!latest)throw e;return latest});return cache[k]}
 const assets=(rel,name)=>rel.assets.filter(a=>/\.(zip|luau?|asi|dll)$/i.test(a.name)&&!/(source|linux|sdk|installer|server|macos|checksum|conformance|symbols)/i.test(a.name)&&({
  'VISE':/^VISE-Runner-Bundle-.*windows-x64.zip$/i,'ViceHook':/^ViceHook-[0-9].*windows-x64.zip$/i,'ViceMenu':/^ViceHook-[0-9].*windows-x64.zip$/i,'FasterMP':/^sixm-mod-p\d+\.zip$/i,'Kerosene LARP':/-larp\.zip$/i,'Kerosene VIctory':/-victory-darner\.zip$/i,'Menyoo DX12':/^Menyoo-DX12-.*Windows-x64\.zip$/i,'Palmline':/\.zip$/i
  }[name]||/.*/).test(a.name));
@@ -330,11 +330,11 @@ async function browse(entry,x){
  let r=x?repo(x):entry.repo,n=x?x.mod.Name:entry.name,gh='https://github.com/'+r;
  delete cache[r.toLowerCase()];popup(n,'<p>Consultando a publicação oficial…</p>');let rel;
  try{rel=x?await inspect(x):await release(r)}catch(e){popup(n,how(n)+'<div id="readme"></div><p>'+esc(e.message)+'</p><div class="flex">'+link(gh+'/releases','Ver no GitHub')+link('https://github.com/search?type=repositories&q='+encodeURIComponent(n+' GTA VI'),'Pesquisar alternativas')+btn('Importar arquivo','manualImport')+(x?link(x.mod.Source,'LibertyCity'):'')+'</div>');action('manualImport',()=>importSite(n,''));guidePage(r,n);compileButton(r,n,'HEAD');render();return}
- let files=assets(rel,n);let locked=false;let html='<p>'+esc(watchFor(r))+'</p>'+btn('Releases e alterações','allVersions')+'<p>'+esc(entry?.gh?.description||entry?.gh?.lead||x?.mod.Description||'')+'</p><p>'+esc(entry?.tip||'')+'</p><p>'+esc(r)+' • '+esc(rel.tag_name)+' • '+esc(rel.published_at?.slice(0,10))+'</p><pre>'+esc((rel.body||'Sem notas.').slice(0,950))+'</pre><div class="flex">'+link(rel.html_url,'Notas completas')+'</div>';
+ let files=assets(rel,n);let locked=false;let html='<p>'+esc(watchFor(r))+'</p>'+btn('Releases e alterações','allVersions')+'<p>'+esc(entry?.gh?.description||entry?.gh?.lead||x?.mod.Description||'')+'</p><p>'+esc(entry?.tip||'')+'</p><p>'+esc(r)+' • '+esc(rel.tag_name)+' • '+esc(rel.published_at?.slice(0,10))+'</p><pre>'+esc((rel.body||'Sem notas.').slice(0,950))+'</pre><div class="flex">'+link(rel.html_url,'Notas completas')+btn('Importar do navegador','manualAsset')+'</div>';
  if(locked)html+='<p>Desabilite o item em todos os runners antes de substituir o pacote. A versão anterior fica guardada na pasta.</p><div class="flex">'+btn('Gerenciar','manage')+'</div>';
  else if(!files.length)html+='<p>Sem pacote compatível para importação direta. Consulte o autor.</p>';
  else html+='<p>Selecione o arquivo compatível com o seu runner. O download fica desativado na biblioteca.</p><div class="flex"><select id="file">'+files.map((a,j)=>'<option value="'+j+'">'+esc(a.name)+' • '+(a.size/1048576).toFixed(2)+' MB</option>').join('')+'</select></div><p id="digest"></p><div class="flex">'+btn(x?'Atualizar pacote':'Baixar e adicionar','fetch','primary')+'</div>';
- popup(n,html+how(n)+'<div id="readme"></div>');action('allVersions',()=>historyView(r));guidePage(r,n);compileButton(r,n,rel.tag_name);render();action('manage',()=>details(x));if(!$('file'))return;
+ popup(n,html+how(n)+'<div id="readme"></div>');action('manualAsset',()=>x?details(x):importSite(n,''));action('allVersions',()=>historyView(r));guidePage(r,n);compileButton(r,n,rel.tag_name);render();action('manage',()=>details(x));if(!$('file'))return;
  $('fetch').insertAdjacentHTML('afterend',btn('Baixar e instalar…','direct','primary'));action('direct',()=>directDownload(r,n,rel,files));let update=()=>{let a=files[+$('file').value],valid=/^sha256:[0-9a-f]{64}$/i.test(a.digest||''),same=x&&a.digest?.toLowerCase()==='sha256:'+x.mod.Sha256?.toLowerCase();$('fetch').disabled=!valid||same;$('direct').disabled=!valid||same;$('digest').textContent=same?'Este arquivo já está na coleção.':valid?'SHA-256 disponível para verificação.':'Sem SHA-256 publicado. Importação automática indisponível.'};
  $('file').onchange=update;update();
  action('fetch',async()=>{let a=files[+$('file').value];if(!confirm('Baixar '+a.name+' de '+r+'?'))return;
@@ -426,7 +426,7 @@ async function guidePage(r,n,source){
 }
 
 setInterval(()=>api('ping').catch(()=>toast('Conexão encerrada. Reabra o Jason Mod Manager.')),30000);
-(async()=>{try{feed=await api('offline')}catch{}await load()})()
+(async()=>{try{feed=await api('offline')}catch{}await load();if(!feed||Date.now()-Date.parse(feed.updated||'2000')>3600000){try{feed=await api('feed');if(tab==='Novidades'||tab==='Dependências')render()}catch{}}})()
 
 
 

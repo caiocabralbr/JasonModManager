@@ -171,7 +171,7 @@ fn download(a: &[&str]) -> Res {
         return Err("Pedido incompleto".into());
     };
     if !repo(r)
-        || !url.starts_with(&format!("https://github.com/{r}/releases/download/"))
+        || !url.to_ascii_lowercase().starts_with(&format!("https://github.com/{r}/releases/download/").to_ascii_lowercase())
         || url.contains("..")
         || url.contains(['\\', '?', '#', ' ', '\r', '\n'])
         || file.contains(['\\', '/', ':'])
